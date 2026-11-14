@@ -316,6 +316,7 @@ def pub_rank(entry):
             'IROS' : 72,
             'ICRA' : 75,
             'TMLR' : 60,
+            'MVA'  : 60,
             'ACCV' : 60,
             'ICIP' : 60,
             'AVSS' : 50,
