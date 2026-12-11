@@ -176,68 +176,6 @@ table.putable td.pubinfo {
 }
 
 
-table.dltable {
-  /*margin-left: 1em;
-  margin-right: 1em;*/
-  font-size: 0.8em;
-  width: 100%;
-  border-collapse: collapse;
-  border: none;
-  
-  td {
-    text-align: left;
-    padding: 0.5em 0.5em;
-    border: none;
-  }
-
-  th {
-    text-align:left;
-    border-bottom:1px solid #afafaf;
-    background: #ffffff;
-    font-size: 1.5em;
-    font-weight: 600;
-  }
-
-  tr.dlentry:nth-child(odd) {
-  background: #efefef;
-  }
-}
-.dlentry {
-  p {
-    margin: 0 0 1em 0.3em;
-  }
-}
-table.dltable td.dlinfo {
-  padding: 1em 0.5em 0em 0.5em;
-}
-table.dltable td.dlurl {
-  text-align: center;
-
-  i {
-    font-size: 2em;
-    color: black;
-  }
-
-  img {
-    margin-top: 0.5em;
-    max-width: 100px;
-  }
-}
-
-td.dllang table {
-  border: none;
-
-  td {
-    vertical-align: middle;
-    text-align: right;
-    padding: 0.75em;
-  }
-}
-img.dllang-icon {
-  max-width: inherit;
-  width: 3em;
-}
-
 table.iconsummary {
   font-size: 0.8em;
   width: fit-content;
