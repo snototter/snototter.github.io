@@ -4,3 +4,4 @@ Gemfile.lock
 */.venv*/**
 *.DS_Store
 
+python/.link_cache.json

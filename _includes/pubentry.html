@@ -1,51 +1,3 @@
-{% assign pdf_url = nil %}
-{% if pub.pdf_url %}
-  {% assign pdf_url = pub.pdf_url %}
-{% else %}
-  {% if pub.arxiv_url %}
-    {% assign pdf_url = pub.arxiv_url %}
-  {% endif %}  
-{% endif %}
-
-{% assign auth_url = nil %}
-{% if pub.publisher_url %}
-  {% assign auth_url = pub.publisher_url %}
-{% else %}
-  {% if pub.doi_url %}
-    {% assign auth_url = pub.doi_url %}
-  {% endif %}  
-{% endif %}
-
-{% assign supplemental_url = nil %}
-{% if pub.supplemental_url %}
-  {% assign supplemental_url = pub.supplemental_url %}
-{% endif %}
-
-{% assign slide_url = nil %}
-{% if pub.slide_url %}
-  {% assign slide_url = pub.slide_url %}
-{% endif %}
-
-{% assign video_url = nil %}
-{% if pub.video_url %}
-  {% assign video_url = pub.video_url %}
-{% endif %}
-
-{% assign data_url = nil %}
-{% if pub.data_url %}
-  {% assign data_url = pub.data_url %}
-{% endif %}
-
-{% assign code_url = nil %}
-{% if pub.code_url %}
-  {% assign code_url = pub.code_url %}
-{% endif %}
-
-{% assign external_url = nil %}
-{% if pub.external_url %}
-  {% assign external_url = pub.external_url %}
-{% endif %}
-
 <tr class="pubentry">
   {% if pub.teaser_img %}
     <td class="pubteaser">
@@ -74,119 +26,29 @@
         {% assign venue_html = venue_html | append: " " | append: pub.venue_extra %}
       {% endif %}
       {% if pub.venue_url %}
-        <a href="{{ pub.venue_url }}"><i>{{ venue_html }}</i></a>, {{ pub.year }}.
+        <a class="venuelink" href="{{ pub.venue_url }}" target="_blank" rel="noopener" onclick="event.stopPropagation();"><i>{{ venue_html }}</i></a>, {{ pub.year }}.
       {% else %}
         <i>{{ venue_html }}</i>, {{ pub.year }}.
       {% endif %}
       </p>
-      {% if pub.bib_entry %}
+    {% endif %}
+    {% if pub.links or pub.bib_entry %}
+      <p class="publinks">
+        {%- for link in pub.links -%}
+        <a class="publink" href="{{ link.url }}" target="_blank" rel="noopener" onclick="event.stopPropagation();"><i class="{{ link.icon }}" aria-hidden="true"></i>&nbsp;{{ link.label }}</a>
+        {%- endfor -%}
+        {%- if pub.bib_entry -%}
+        <a class="publink" href="#{{ pub.bib_id }}" onclick="event.stopPropagation(); event.preventDefault(); toggle_bib('{{ pub.bib_id }}');"><i class="fas fa-quote-right" aria-hidden="true"></i>&nbsp;BibTeX</a>
+        {%- endif -%}
+      </p>
+    {% endif %}
+    {% if pub.bib_entry %}
       <span class="bibentry" id="{{ pub.bib_id }}">
         <p><b>BibTeX entry:</b></p>
         <p>
           {{ pub.bib_entry }}
         </p>
       </span>
-      {% endif %}
     {% endif %}
   </td>
-  <td class="puburls">
-    <table>
-      <tr>
-        <td>
-          <div class="icontooltip">
-            {% if pdf_url %}
-            <a href="{{ pdf_url }}" target="_blank"><i class="fa fa-file-pdf withpuburl"></i></a>
-            {% else %}
-            <i class="fa fa-file-pdf withoutpuburl"></i>
-            {% endif %}
-            <span class="icontooltiptext">Author's Preprint</span>
-          </div>
-        </td>
-        <td>
-          <div class="icontooltip">
-            {% if auth_url %}
-            <a href="{{ auth_url }}" target="_blank"><i class="fa fa-book-open withpuburl"></i></a>
-            {% else %}
-            <i class="fa fa-book-open withoutpuburl"></i>
-            {% endif %}
-            <span class="icontooltiptext">Publisher's Version</span>
-          </div>
-        </td>
-        <td>
-            <div class="icontooltip">
-              {% if supplemental_url %}
-                <a href="{{ supplemental_url }}" target="_blank"><i class="fa fa-file-alt withpuburl"></i></a>
-              {% else %}
-                <i class="fa fa-file-alt withoutpuburl"></i>
-              {% endif %}
-              <span class="icontooltiptext">Supplemental Material</span>
-            </div>
-          </td>
-      </tr>
-      <tr>
-        <td>
-          <div class="icontooltip">
-            {% if slide_url %}
-              <a href="{{ slide_url }}" target="_blank"><i class="fa fa-desktop withpuburl"></i></a>
-            {% else %}
-              <i class="fa fa-desktop withoutpuburl"></i>
-            {% endif %}
-            <span class="icontooltiptext">Presentation</span>
-          </div>
-        </td>
-        <td>
-          <div class="icontooltip">
-            {% if video_url %}
-              <a href="{{ video_url }}" target="_blank"><i class="fa fa-video withpuburl"></i></a>
-            {% else %}
-              <i class="fa fa-video withoutpuburl"></i>
-            {% endif %}
-            <span class="icontooltiptext">Video</span>
-          </div>
-        </td>
-        <td>
-          <div class="icontooltip">
-            {% if pub.bib_entry %}
-              <i class="fa fa-link withpuburl" onclick="toggle_bib('{{ pub.bib_id }}')"></i>
-            {% else %}
-              <i class="fa fa-link withoutpuburl"></i>
-            {% endif %}
-            <span class="icontooltiptext">BibTeX Entry</span>
-          </div>
-        </td>
-      </tr>
-      <tr>
-        <td>
-          <div class="icontooltip">
-            {% if data_url %}
-              <a href="{{ data_url }}" target="_blank"><i class="fa fa-database withpuburl"></i></a>
-            {% else %}
-              <i class="fa fa-database withoutpuburl"></i>
-            {% endif %}
-            <span class="icontooltiptext">Data</span>
-          </div>
-        </td>
-        <td>
-          <div class="icontooltip">
-            {% if code_url %}
-              <a href="{{ code_url }}" target="_blank"><i class="fa fa-code withpuburl"></i></a>
-            {% else %}
-              <i class="fa fa-code withoutpuburl"></i>
-            {% endif %}
-            <span class="icontooltiptext">Software</span>
-          </div>
-        </td>
-        <td>
-          <div class="icontooltip">
-            {% if external_url %}
-              <a href="{{ external_url }}" target="_blank"><i class="fa fa-globe-americas withpuburl"></i></a>
-            {% else %}
-              <i class="fa fa-globe-americas withoutpuburl"></i>
-            {% endif %}
-            <span class="icontooltiptext">External URL</span>
-          </div>
-        </td>
-      </tr>
-    </table>
-  </td>
-  </tr>
+</tr>

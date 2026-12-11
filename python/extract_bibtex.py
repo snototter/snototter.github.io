@@ -175,6 +175,51 @@ def extract_authors(persons, max_num, delimiter=', ', others='et al.', abbreviat
         return delimiter.join(names[:max_num] + [others])
     
 
+def yaml_escape(text):
+    """Escape a string for use within a double-quoted YAML scalar."""
+    return text.replace('\\', '\\\\').replace('"', '\\"')
+
+
+def first_field(entry, keys):
+    """Return (key, value) of the first non-empty field in keys, or (None, None)."""
+    for k in keys:
+        v = entry.fields.get(k, '').strip()
+        if v:
+            return k, v
+    return None, None
+
+
+def collect_links(entry):
+    """Return the list of (label, url, icon) links to display for a publication.
+
+    The order of this list defines the display order on the website.
+    """
+    links = []
+    # Open access/author's version (preferred) or arXiv
+    key, url = first_field(entry, ['pdf_url', 'arxiv_url'])
+    if url:
+        links.append(('arXiv' if key == 'arxiv_url' else 'PDF', url, 'fas fa-file-pdf'))
+    # Publisher's version
+    key, url = first_field(entry, ['publisher_url', 'doi_url'])
+    if url:
+        links.append(('DOI' if key == 'doi_url' else 'Publisher', url, 'fas fa-book-open'))
+    _, url = first_field(entry, ['code_url'])
+    if url:
+        links.append(('Code', url, 'fab fa-github' if 'github.com' in url else 'fas fa-code'))
+    simple = [
+        ('data_url', 'Data', 'fas fa-database'),
+        ('project_url', 'Project', 'fas fa-globe-europe'),
+        ('supplemental_url', 'Supp.', 'fas fa-file-alt'),
+        ('slide_url', 'Slides', 'fas fa-desktop'),
+        ('video_url', 'Video', 'fas fa-video'),
+    ]
+    for key, label, icon in simple:
+        _, url = first_field(entry, [key])
+        if url:
+            links.append((label, url, icon))
+    return links
+
+
 def dump_markdown(output_folder, entry):
     """Save the parsed bibtex entry to the jekyll collection folder."""
     # print(entry.__dict__)
@@ -247,49 +292,31 @@ def dump_markdown(output_folder, entry):
     venue_extra = None if venue_extra is None else html_escape(venue_extra)
     md += f'venue: "{venue}"\n'
     
-    # Add download/further links
+    # Venue link. Legacy `external_url` entries (mostly conference homepages) are
+    # used as venue link if no explicit `venue_url` is given.
     if 'venue_url' in entry.fields:
         md += f'venue_url: {entry.fields["venue_url"]}\n'
+    elif 'external_url' in entry.fields:
+        md += f'venue_url: {entry.fields["external_url"]}\n'
     if 'venue_abbreviation' in entry.fields:
         md += f'venue_abbrev: {entry.fields["venue_abbreviation"]}\n'
     if venue_extra is not None:
         md += f'venue_extra: "{venue_extra}"\n'
-    # Author/open access pdf
-    if 'pdf_url' in entry.fields:
-        md += f'pdf_url: {entry.fields["pdf_url"]}\n'
-    if 'arxiv_url' in entry.fields:
-        md += f'arxiv_url: {entry.fields["arxiv_url"]}\n'
-    # Official paper
-    if 'doi_url' in entry.fields:
-        md += f'doi_url: {entry.fields["doi_url"]}\n'
-    if 'publisher_url' in entry.fields:
-        md += f'publisher_url: {entry.fields["publisher_url"]}\n'
-    # Supplemental material
-    if 'supplemental_url' in entry.fields:
-        md += f'supplemental_url: {entry.fields["supplemental_url"]}\n'
-    # Slide deck
-    if 'slide_url' in entry.fields:
-        md += f'slide_url: {entry.fields["slide_url"]}\n'
-    # Video
-    if 'video_url' in entry.fields:
-        md += f'video_url: {entry.fields["video_url"]}\n'
-    # Data(set) download
-    if 'data_url' in entry.fields:
-        md += f'data_url: {entry.fields["data_url"]}\n'
-    # Code download
-    if 'code_url' in entry.fields:
-        md += f'code_url: {entry.fields["code_url"]}\n'
-    # External website
-    if 'external_url' in entry.fields:
-        md += f'external_url: {entry.fields["external_url"]}\n'
+    # Row of labelled links (only for links that exist)
+    links = collect_links(entry)
+    if links:
+        md += 'links:\n'
+        for label, url, icon in links:
+            md += f'  - {{label: "{label}", url: "{yaml_escape(url)}", icon: "{icon}"}}\n'
     # Teaser image
     if 'teaser_img' in entry.fields:
         md += f'teaser_img: {entry.fields["teaser_img"]}\n'
     # BibTeX
     md += f'bib_id: {key}\n'
     bib_title = bib_escape(entry.fields["title"])  #.replace("{", "").replace("}",""))
-    bib_authors = bib_escape(extract_authors(entry.persons['author'], max_author_display,
-                             delimiter=' and ', others='others', abbreviate=False))
+    # The BibTeX entry always lists all authors (only the overview uses the short form)
+    bib_authors = bib_escape(extract_authors(entry.persons['author'], None,
+                             delimiter=' and ', abbreviate=False))
     # Cannot split this string across multiple lines (or jekyll will render additional, unwanted whitespace)
     md += f"""bib_entry: "@{entry.type}&#123;{key},{bib_newline}title = &#123;{bib_title}&#125;,{bib_newline}author = &#123;{bib_authors}&#125;,{bib_newline}{bib_venue}{bib_newline}year = &#123;{year}&#125;<br/>&#125;"\n"""
 
