@@ -69,7 +69,7 @@ Find min/max publication year
 </table>
 {% endcomment %}
 
-<h2 id="chg" class="pubheader">Visual Object Tracking Challenges{% include scroll_top %}</h2>
+<h2 id="chg" class="pubheader">Challenge Participations{% include scroll_top %}</h2>
 <table class="pubtable">
   <tbody>
     {% for pub in site.pubs_workshops reversed %}
