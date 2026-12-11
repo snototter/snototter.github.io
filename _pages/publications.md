@@ -8,7 +8,7 @@ author_profile: true
 {% include base_path %}
 {% assign author = site.author %}
 
-Here you'll find a list of my publications, including [conference & journal papers](#cjproc), contributions to [tracking challenges](#chg), and [my theses](#theses).
+Here you'll find a list of my publications, including [conference & journal papers](#cjproc), contributions to [challenges](#chg), and [my theses](#theses).
 
 {% comment %}
 Find min/max publication year
